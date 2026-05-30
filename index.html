@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史料三元组标注平台</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --c1:#5B4FCF;--c1l:#EEEDFE;--c1m:#AFA9EC;
+  --c2:#1D9E75;--c2l:#E1F5EE;--c2d:#0F6E56;
+  --cr:#E24B4A;--crl:#FCEBEB;
+  --ca:#EF9F27;--cal:#FAEEDA;--cad:#854F0B;
+  --cb:#378ADD;--cbl:#E6F1FB;--cbd:#185FA5;
+  --surf:#fff;--surf2:#F5F4F1;
+  --border:#E6E5E0;--txt:#1A1A1A;--txt2:#8A8980;
+}
+@media(prefers-color-scheme:dark){
+  :root{--surf:#1E1E1C;--surf2:#262624;--border:#3A3A37;--txt:#F0EEE8;--txt2:#8A8980;}
+  body{background:#161614 !important;}
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#EFECE6;min-height:100vh;padding:1.5rem 1rem;color:var(--txt);}
+.wrap{max-width:760px;margin:0 auto;}
+.screen{display:none;}
+.screen.active{display:block;}
+.login-hero{text-align:center;padding:2.5rem 0 1.5rem;}
+.logo{width:56px;height:56px;border-radius:16px;background:var(--c1);display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;}
+.login-hero h1{font-size:22px;font-weight:600;margin-bottom:6px;}
+.login-hero p{font-size:14px;color:var(--txt2);}
+.card{background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1rem;}
+.field-lbl{font-size:11px;font-weight:600;color:var(--txt2);letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px;}
+.inp{width:100%;padding:10px 14px;font-size:14px;border-radius:10px;border:1px solid var(--border);background:var(--surf2);color:var(--txt);margin-bottom:14px;font-family:inherit;}
+.inp:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 3px #5B4FCF22;}
+textarea.inp{resize:vertical;line-height:1.7;}
+select.inp{cursor:pointer;}
+.btn-main{width:100%;padding:12px;border-radius:10px;border:none;background:var(--c1);color:#fff;font-size:15px;font-weight:600;cursor:pointer;}
+.btn-main:hover{opacity:.88;}
+.admin-link{text-align:center;margin-top:12px;font-size:13px;color:var(--txt2);}
+.admin-link a{color:var(--c1);cursor:pointer;font-weight:500;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.topbar-dot{width:10px;height:10px;border-radius:50%;background:var(--c1);}
+.topbar-title{font-size:16px;font-weight:600;}
+.topbar-sub{font-size:12px;color:var(--txt2);}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--c1l);color:var(--c1);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--txt2);padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;}
+.btn-ghost:hover{background:var(--surf2);}
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem;}
+.stat-box{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:.75rem .875rem;}
+.stat-num{font-size:22px;font-weight:700;}
+.stat-lbl{font-size:11px;color:var(--txt2);margin-top:2px;}
+.prog-track{height:6px;background:var(--surf2);border-radius:3px;margin-bottom:1.5rem;overflow:hidden;border:1px solid var(--border);}
+.prog-fill{height:100%;background:var(--c1);border-radius:3px;transition:width .4s;}
+.tab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.tab{padding:6px 14px;border-radius:20px;font-size:13px;border:1px solid var(--border);color:var(--txt2);background:var(--surf);cursor:pointer;font-family:inherit;}
+.tab:hover{background:var(--surf2);}
+.tab.active{background:var(--c1);color:#fff;border-color:var(--c1);}
+.passage-card{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1rem;}
+.passage-chip{background:var(--c1l);color:var(--c1);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:10px;}
+.passage-lbl{font-size:12px;color:var(--txt2);margin-left:8px;}
+.passage-txt{font-size:14px;line-height:1.85;background:var(--surf2);border-radius:10px;padding:14px;white-space:pre-wrap;border:1px solid var(--border);}
+.sec-title{font-size:13px;font-weight:700;margin:1.25rem 0 .625rem;display:flex;align-items:center;gap:7px;}
+.sec-title .badge{font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;}
+.bdg-inst{background:var(--cbl);color:var(--cbd);}
+.bdg-dp{background:var(--cal);color:var(--cad);}
+.bdg-op{background:var(--c2l);color:var(--c2d);}
+.inst-zone{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:.5rem;}
+.inst-add-row{display:grid;grid-template-columns:150px 1fr auto;gap:8px;margin-bottom:10px;}
+.mini-inp{width:100%;padding:8px 10px;font-size:13px;border-radius:8px;border:1px solid var(--border);background:var(--surf2);color:var(--txt);font-family:inherit;}
+.mini-inp:focus{outline:none;border-color:var(--c1);}
+.btn-mini{padding:8px 14px;border-radius:8px;border:none;background:var(--cb);color:#fff;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;white-space:nowrap;}
+.btn-mini:hover{opacity:.85;}
+.inst-list{display:flex;flex-wrap:wrap;gap:6px;}
+.inst-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-size:12px;background:var(--cbl);color:var(--cbd);border:1px solid #B5D4F4;}
+.inst-chip .cls{font-size:10px;opacity:.7;font-weight:600;}
+.inst-chip .x{cursor:pointer;opacity:.5;font-weight:700;}
+.inst-chip .x:hover{opacity:1;color:var(--cr);}
+.inst-empty{font-size:12px;color:var(--txt2);padding:4px 0;}
+.triple-entry{background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:.875rem 1rem;margin-bottom:.5rem;position:relative;}
+.triple-entry.saved{border-color:var(--c2);background:#E1F5EE15;}
+.tgrid-dp,.tgrid-op{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.mini-lbl{font-size:10px;color:var(--txt2);margin-bottom:3px;font-weight:600;}
+.entry-btns{display:flex;gap:6px;align-items:center;}
+.btn-sv{padding:6px 14px;border-radius:8px;border:none;background:var(--c2);color:#fff;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;}
+.btn-sv:hover{opacity:.85;}
+.btn-dl{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--txt2);font-size:12px;cursor:pointer;font-family:inherit;}
+.btn-dl:hover{background:var(--crl);color:var(--cr);border-color:var(--cr);}
+.btn-add{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1.5px dashed var(--c1m);color:var(--c1);background:var(--c1l);font-size:13px;cursor:pointer;width:100%;justify-content:center;font-family:inherit;font-weight:600;margin-bottom:.5rem;}
+.btn-add.op{border-color:#9FE1CB;color:var(--c2d);background:var(--c2l);}
+.btn-add:hover{opacity:.8;}
+.saved-badge{font-size:10px;color:var(--c2);background:var(--c2l);padding:2px 8px;border-radius:10px;position:absolute;top:9px;right:9px;font-weight:600;}
+.src-row{display:flex;gap:8px;margin-bottom:10px;align-items:flex-start;}
+.src-row .inp{margin:0;flex:1;}
+.src-item{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px;}
+.src-item:last-child{border:none;}
+.cnt-badge{font-size:12px;color:var(--txt2);}
+.btn-purple{padding:10px 18px;border-radius:8px;border:none;background:var(--c1);color:#fff;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;white-space:nowrap;}
+.btn-purple:hover{opacity:.88;}
+.export-btns{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-exp{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--txt);font-size:13px;cursor:pointer;font-family:inherit;}
+.btn-exp:hover{background:var(--surf2);}
+.empty-hint{text-align:center;padding:2.5rem;color:var(--txt2);font-size:14px;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:10px 22px;border-radius:12px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;font-weight:500;}
+.toast.show{opacity:1;}
+.hint-line{font-size:12px;color:var(--txt2);margin-bottom:.5rem;line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="toast" id="toast"></div>
+<div id="s-login" class="screen active">
+  <div class="login-hero">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+    <h1>史料三元组标注平台</h1>
+    <p>南京大屠杀史料知识图谱构建 · 基于 NDHR 本体</p>
+  </div>
+  <div class="card" style="max-width:400px;margin:0 auto;">
+    <div class="field-lbl">标注者姓名</div>
+    <input class="inp" type="text" id="name-inp" placeholder="请输入您的姓名" />
+    <button class="btn-main" onclick="doLogin()">进入标注</button>
+    <div class="admin-link"><a onclick="goAdmin()">管理员入口 →</a></div>
+  </div>
+</div>
+<div id="s-main" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="topbar-dot"></div>
+      <div><div class="topbar-title">史料三元组标注</div><div class="topbar-sub">先创建实例，再标注属性</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="avatar" id="user-av"></div>
+      <button class="btn-ghost" onclick="document.getElementById('cfg-file-main').click()">导入史料</button>
+      <button class="btn-ghost" onclick="exportJSON()">导出我的标注</button>
+      <button class="btn-ghost" onclick="showScreen('s-login')">退出</button>
+      <input type="file" id="cfg-file-main" accept=".json" style="display:none" onchange="importConfigMain(this)" />
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-lbl">史料片段</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-inst">0</div><div class="stat-lbl">实例</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-saved">0</div><div class="stat-lbl">三元组</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-pct">0%</div><div class="stat-lbl">完成率</div></div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div class="tab-row" id="src-tabs"></div>
+  <div id="passages-wrap"></div>
+</div>
+<div id="s-admin" class="screen">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="topbar-dot" style="background:var(--ca);"></div>
+      <div><div class="topbar-title">管理员</div><div class="topbar-sub">添加史料与导出数据</div></div>
+    </div>
+    <button class="btn-ghost" onclick="showScreen('s-login')">← 返回</button>
+  </div>
+  <div class="card">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;">① 添加史料来源</h3>
+    <div class="src-row"><input class="inp" type="text" id="src-inp" placeholder="史料名称，如：贝德士致日本使馆函" /><button class="btn-purple" onclick="addSource()">添加</button></div>
+    <ul id="src-list" style="list-style:none;"></ul>
+  </div>
+  <div class="card">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;">② 添加原文片段</h3>
+    <div class="field-lbl">选择史料来源</div>
+    <select class="inp" id="src-sel"></select>
+    <div class="field-lbl">片段标题（选填）</div>
+    <input class="inp" type="text" id="passage-label" placeholder="如：12月16日 金陵大学事件" />
+    <div class="field-lbl">原文段落</div>
+    <textarea class="inp" id="passage-inp" rows="6" placeholder="粘贴需要标注的原文段落..."></textarea>
+    <button class="btn-purple" onclick="addPassage()">添加片段</button>
+  </div>
+  <div class="card">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:6px;">③ 史料配置分发</h3>
+    <div class="hint-line">录好史料后导出配置文件，连同网址发给标注者；标注者打开后点"导入史料配置"即可看到相同的史料。</div>
+    <div class="export-btns">
+      <button class="btn-exp" style="color:var(--cb);border-color:var(--cb);" onclick="exportConfig()">📤 导出史料配置</button>
+      <button class="btn-exp" style="color:var(--cb);border-color:var(--cb);" onclick="document.getElementById('cfg-file').click()">📥 导入史料配置</button>
+      <input type="file" id="cfg-file" accept=".json" style="display:none" onchange="importConfig(this)" />
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:14px;font-weight:600;margin-bottom:6px;">④ 导出标注结果</h3>
+    <div class="hint-line">标注者标完后在这里导出结果，发回给负责人汇总。</div>
+    <div class="export-btns">
+      <button class="btn-exp" onclick="exportJSON()">⬇ 导出 JSON</button>
+      <button class="btn-exp" onclick="exportCSV()">⬇ 导出 CSV</button>
+      <button class="btn-exp" style="color:var(--cr);border-color:var(--cr);" onclick="clearAll()">🗑 清空数据</button>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+const DKEY='ndhr_inst_data', AKEY='ndhr_inst_results';
+let CUR_USER='', CUR_SRC='';
+const CLASSES=['Event','Place(City)','Place(CivilBuilding)','Person','Org','VictimGroup','Time','ProvenanceAgent','ProvenanceActivity','ProvenanceEntity','Narrative','NarrativeStructure','Interpretation','InterpretiveSubject','HistoricalResource'];
+const DATA_PROPS=['eventName','eventCasualties','placeName','timeExpression','fuzzyTime','personName','personAge','personGender','personOccupation','roleName','orgName','victimGroupName','victimType','victimCount','structureDescription','interpretationName','agentName','agentType','agentRole','agentAffiliation','activityType'];
+const OBJ_PROPS=['hasPrecedingEvent','startswith','finisheswith','overlapswith','meetswith','hasStartTime','hasEndTime','hasPerpetrator','hasVictimGroup','hasInvolved','hasEyewitness','hasAffiliation','hasLocation','prov:wasGeneratedBy','prov:wasAssociatedWith','prov:wasDerivedFrom','prov:used','prov:wasAttributedTo','heldBy'];
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function toast(m){const e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function loadD(){try{const r=localStorage.getItem(DKEY);return r?JSON.parse(r):{sources:[],passages:[]};}catch(e){return {sources:[],passages:[]};}}
+function saveD(d){localStorage.setItem(DKEY,JSON.stringify(d));}
+function loadA(){try{const r=localStorage.getItem(AKEY);return r?JSON.parse(r):{};}catch(e){return {};}}
+function saveA(a){localStorage.setItem(AKEY,JSON.stringify(a));}
+function getRec(a,pid){const k=CUR_USER+'::'+pid;if(!a[k])a[k]={instances:[],dp:[],op:[]};return a[k];}
+function goAdmin(){showScreen('s-admin');refreshAdmin();}
+function doLogin(){const n=document.getElementById('name-inp').value.trim();if(!n){alert('请输入姓名');return;}CUR_USER=n;document.getElementById('user-av').textContent=n[0].toUpperCase();showScreen('s-main');renderMain();}
+function refreshAdmin(){const d=loadD();const srcs=d.sources||[];const ps=d.passages||[];const list=document.getElementById('src-list');list.innerHTML='';if(!srcs.length){list.innerHTML='<li class="inst-empty">暂无史料</li>';}else srcs.forEach(s=>{const cnt=ps.filter(p=>p.source===s).length;const li=document.createElement('li');li.className='src-item';li.innerHTML='<span>'+esc(s)+'</span><span class="cnt-badge">'+cnt+' 个片段</span>';list.appendChild(li);});const sel=document.getElementById('src-sel');const prev=sel.value;sel.innerHTML='';if(!srcs.length){sel.innerHTML='<option disabled selected>请先添加史料来源</option>';}else srcs.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;if(s===prev)o.selected=true;sel.appendChild(o);});}
+function addSource(){const n=document.getElementById('src-inp').value.trim();if(!n){alert('请输入史料名称');return;}const d=loadD();if(d.sources.includes(n)){toast('已存在');return;}d.sources.push(n);saveD(d);document.getElementById('src-inp').value='';toast('已添加：'+n);refreshAdmin();}
+function addPassage(){const src=document.getElementById('src-sel').value;const text=document.getElementById('passage-inp').value.trim();const label=document.getElementById('passage-label').value.trim();if(!src||src.includes('请先')){alert('请先添加史料来源');return;}if(!text){alert('请输入原文');return;}const d=loadD();d.passages=d.passages||[];d.passages.push({id:'p'+Date.now()+Math.floor(Math.random()*9999),source:src,text,label});saveD(d);document.getElementById('passage-inp').value='';document.getElementById('passage-label').value='';toast('片段已添加');refreshAdmin();}
+function renderMain(){const d=loadD();const a=loadA();const srcs=d.sources||[];const ps=d.passages||[];if(!CUR_SRC||!srcs.includes(CUR_SRC))CUR_SRC=srcs[0]||'';renderStatsOnly();const tabsEl=document.getElementById('src-tabs');tabsEl.innerHTML='';srcs.forEach(s=>{const sp=ps.filter(p=>p.source===s);const sd=sp.filter(p=>{const r=getRec(a,p.id);return r.dp.some(x=>x.saved)||r.op.some(x=>x.saved);}).length;const b=document.createElement('button');b.className='tab'+(s===CUR_SRC?' active':'');b.textContent=s+' ('+sd+'/'+sp.length+')';b.onclick=()=>{CUR_SRC=s;renderMain();};tabsEl.appendChild(b);});const wrap=document.getElementById('passages-wrap');wrap.innerHTML='';const vis=ps.filter(p=>p.source===CUR_SRC);if(!vis.length){wrap.innerHTML='<div class="empty-hint">该史料暂无片段</div>';return;}vis.forEach(p=>renderPassage(wrap,p,a));}
+function renderPassage(wrap,p,a){const block=document.createElement('div');block.style.marginBottom='2rem';block.innerHTML='<div class="passage-card"><div><span class="passage-chip">'+esc(p.source)+'</span>'+(p.label?'<span class="passage-lbl">'+esc(p.label)+'</span>':'')+'</div><div class="passage-txt">'+esc(p.text)+'</div></div><div class="sec-title"><span class="badge bdg-inst">第一步</span> 实例化区域 · 从原文创建对象</div><div class="hint-line">先把原文里出现的人物、事件、地点、组织等创建为实例，下方标注属性时从这里选择。</div><div class="inst-zone" id="inst-'+p.id+'"></div><div class="sec-title"><span class="badge bdg-dp">第二步</span> 数据属性标注 · 给实例填值</div><div id="dp-'+p.id+'"></div><button class="btn-add" onclick="addDP(\''+p.id+'\')">＋ 添加数据属性</button><div class="sec-title"><span class="badge bdg-op">第三步</span> 对象属性标注 · 连接两个实例</div><div id="op-'+p.id+'"></div><button class="btn-add op" onclick="addOP(\''+p.id+'\')">＋ 添加对象属性</button>';wrap.appendChild(block);renderInstances(p.id);renderDP(p.id);renderOP(p.id);}
+function renderInstances(pid){const a=loadA();const r=getRec(a,pid);const el=document.getElementById('inst-'+pid);if(!el)return;const clsOpts=CLASSES.map(c=>'<option value="'+c+'">'+c+'</option>').join('');const chips=r.instances.length?r.instances.map(ins=>'<span class="inst-chip">'+esc(ins.name)+' <span class="cls">'+esc(ins.cls)+'</span><span class="x" onclick="delInst(\''+pid+'\',\''+ins.id+'\')">×</span></span>').join(''):'<span class="inst-empty">还没有创建实例</span>';el.innerHTML='<div class="inst-add-row"><select class="mini-inp" id="inst-cls-'+pid+'">'+clsOpts+'</select><input class="mini-inp" id="inst-name-'+pid+'" placeholder="实例名称，如：贝德士 / 金大搜查事件" /><button class="btn-mini" onclick="addInst(\''+pid+'\')">创建实例</button></div><div class="inst-list">'+chips+'</div>';}
+function addInst(pid){const cls=document.getElementById('inst-cls-'+pid).value;const name=document.getElementById('inst-name-'+pid).value.trim();if(!name){alert('请输入实例名称');return;}const a=loadA();const r=getRec(a,pid);r.instances.push({id:'i'+Date.now()+Math.floor(Math.random()*9999),cls,name});saveA(a);renderInstances(pid);renderDP(pid);renderOP(pid);renderStatsOnly();toast('已创建：'+name);}
+function delInst(pid,iid){const a=loadA();const r=getRec(a,pid);r.instances=r.instances.filter(x=>x.id!==iid);saveA(a);renderInstances(pid);renderDP(pid);renderOP(pid);renderStatsOnly();}
+function instOptions(pid,sel){const a=loadA();const r=getRec(a,pid);if(!r.instances.length)return '<option value="" disabled selected>请先创建实例</option>';return '<option value="" disabled '+(sel?'':'selected')+'>选择实例</option>'+r.instances.map(i=>'<option value="'+i.id+'"'+(i.id===sel?' selected':'')+'>'+esc(i.name)+' ('+esc(i.cls)+')</option>').join('');}
+function renderDP(pid){const a=loadA();const r=getRec(a,pid);const el=document.getElementById('dp-'+pid);if(!el)return;el.innerHTML='';if(!r.dp.length){el.innerHTML='<div class="inst-empty" style="padding:4px 2px 8px;">暂无数据属性标注</div>';return;}r.dp.forEach((t,idx)=>{const div=document.createElement('div');div.className='triple-entry'+(t.saved?' saved':'');const propOpts=DATA_PROPS.map(p=>'<option value="'+p+'"'+(t.prop===p?' selected':'')+'>'+p+'</option>').join('');div.innerHTML=(t.saved?'<span class="saved-badge">✓ 已保存</span>':'')+'<div class="tgrid-dp"><div><div class="mini-lbl">实例（主语）</div><select class="mini-inp" onchange="updDP(\''+pid+'\','+idx+',\'inst\',this.value)">'+instOptions(pid,t.inst)+'</select></div><div><div class="mini-lbl">数据属性</div><select class="mini-inp" onchange="updDP(\''+pid+'\','+idx+',\'prop\',this.value)">'+propOpts+'</select></div><div><div class="mini-lbl">属性值</div><input class="mini-inp" value="'+esc(t.val||'')+'" placeholder="如：贝德士 / 30" oninput="updDP(\''+pid+'\','+idx+',\'val\',this.value)" /></div></div><div class="entry-btns"><button class="btn-sv" onclick="saveDP(\''+pid+'\','+idx+')">保存</button><button class="btn-dl" onclick="delDP(\''+pid+'\','+idx+')">删除</button></div>';el.appendChild(div);});}
+function addDP(pid){const a=loadA();const r=getRec(a,pid);if(!r.instances.length){alert('请先在上方创建实例');return;}r.dp.push({inst:'',prop:DATA_PROPS[0],val:'',saved:false});saveA(a);renderDP(pid);}
+function updDP(pid,idx,f,v){const a=loadA();const r=getRec(a,pid);if(r.dp[idx]){r.dp[idx][f]=v;r.dp[idx].saved=false;}saveA(a);}
+function saveDP(pid,idx){const a=loadA();const r=getRec(a,pid);const t=r.dp[idx];if(!t.inst||!t.val){alert('请选择实例并填写属性值');return;}t.saved=true;t.ts=Date.now();saveA(a);renderDP(pid);renderStatsOnly();toast('已保存');}
+function delDP(pid,idx){const a=loadA();const r=getRec(a,pid);r.dp.splice(idx,1);saveA(a);renderDP(pid);renderStatsOnly();}
+function renderOP(pid){const a=loadA();const r=getRec(a,pid);const el=document.getElementById('op-'+pid);if(!el)return;el.innerHTML='';if(!r.op.length){el.innerHTML='<div class="inst-empty" style="padding:4px 2px 8px;">暂无对象属性标注</div>';return;}r.op.forEach((t,idx)=>{const div=document.createElement('div');div.className='triple-entry'+(t.saved?' saved':'');const propOpts=OBJ_PROPS.map(p=>'<option value="'+p+'"'+(t.prop===p?' selected':'')+'>'+p+'</option>').join('');div.innerHTML=(t.saved?'<span class="saved-badge">✓ 已保存</span>':'')+'<div class="tgrid-op"><div><div class="mini-lbl">主语（实例）</div><select class="mini-inp" onchange="updOP(\''+pid+'\','+idx+',\'subj\',this.value)">'+instOptions(pid,t.subj)+'</select></div><div><div class="mini-lbl">对象属性</div><select class="mini-inp" onchange="updOP(\''+pid+'\','+idx+',\'prop\',this.value)">'+propOpts+'</select></div><div><div class="mini-lbl">客体（实例）</div><select class="mini-inp" onchange="updOP(\''+pid+'\','+idx+',\'obj\',this.value)">'+instOptions(pid,t.obj)+'</select></div></div><div class="entry-btns"><button class="btn-sv" onclick="saveOP(\''+pid+'\','+idx+')">保存</button><button class="btn-dl" onclick="delOP(\''+pid+'\','+idx+')">删除</button></div>';el.appendChild(div);});}
+function addOP(pid){const a=loadA();const r=getRec(a,pid);if(r.instances.length<2){alert('对象属性需要至少2个实例，请先创建');return;}r.op.push({subj:'',prop:OBJ_PROPS[0],obj:'',saved:false});saveA(a);renderOP(pid);}
+function updOP(pid,idx,f,v){const a=loadA();const r=getRec(a,pid);if(r.op[idx]){r.op[idx][f]=v;r.op[idx].saved=false;}saveA(a);}
+function saveOP(pid,idx){const a=loadA();const r=getRec(a,pid);const t=r.op[idx];if(!t.subj||!t.obj){alert('请选择主语和客体实例');return;}if(t.subj===t.obj){alert('主语和客体不能是同一实例');return;}t.saved=true;t.ts=Date.now();saveA(a);renderOP(pid);renderStatsOnly();toast('已保存');}
+function delOP(pid,idx){const a=loadA();const r=getRec(a,pid);r.op.splice(idx,1);saveA(a);renderOP(pid);renderStatsOnly();}
+function renderStatsOnly(){const d=loadD();const a=loadA();const ps=d.passages||[];const total=ps.length;let instCnt=0,tripCnt=0,done=0;ps.forEach(p=>{const r=getRec(a,p.id);instCnt+=r.instances.length;const t=r.dp.filter(x=>x.saved).length+r.op.filter(x=>x.saved).length;tripCnt+=t;if(t>0)done++;});document.getElementById('st-total').textContent=total;document.getElementById('st-inst').textContent=instCnt;document.getElementById('st-saved').textContent=tripCnt;document.getElementById('st-pct').textContent=(total?Math.round(done/total*100):0)+'%';document.getElementById('prog').style.width=(total?Math.round(done/total*100):0)+'%';}
+function instName(rec,iid){const i=rec.instances.find(x=>x.id===iid);return i?i.name:'';}
+function instCls(rec,iid){const i=rec.instances.find(x=>x.id===iid);return i?i.cls:'';}
+function exportJSON(){const d=loadD();const a=loadA();const out=[];(d.passages||[]).forEach(p=>{Object.entries(a).forEach(([k,rec])=>{if(k.endsWith('::'+p.id)){const u=k.split('::')[0];out.push({passage_id:p.id,source:p.source,label:p.label||'',annotator:u,instances:rec.instances,dataProperties:rec.dp.filter(x=>x.saved).map(t=>({instance:instName(rec,t.inst),class:instCls(rec,t.inst),property:t.prop,value:t.val})),objectProperties:rec.op.filter(x=>x.saved).map(t=>({subject:instName(rec,t.subj),property:t.prop,object:instName(rec,t.obj)}))});}});});dl('ndhr_annotations.json',JSON.stringify(out,null,2),'application/json');}
+function exportCSV(){const d=loadD();const a=loadA();const rows=[['passage_id','source','annotator','type','subject','class','property','object_or_value']];(d.passages||[]).forEach(p=>{Object.entries(a).forEach(([k,rec])=>{if(k.endsWith('::'+p.id)){const u=k.split('::')[0];rec.dp.filter(x=>x.saved).forEach(t=>rows.push([p.id,p.source,u,'DataProperty',instName(rec,t.inst),instCls(rec,t.inst),t.prop,t.val]));rec.op.filter(x=>x.saved).forEach(t=>rows.push([p.id,p.source,u,'ObjectProperty',instName(rec,t.subj),instCls(rec,t.subj),t.prop,instName(rec,t.obj)]));}});});dl('ndhr_annotations.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv');}
+function importConfigMain(input){const f=input.files[0];if(!f)return;const reader=new FileReader();reader.onload=function(e){try{const cfg=JSON.parse(e.target.result);if(!cfg.sources||!cfg.passages){alert('配置文件格式不正确');return;}saveD(cfg);toast('已导入 '+cfg.passages.length+' 个史料片段');renderMain();}catch(err){alert('文件解析失败');}};reader.readAsText(f);input.value='';}
+function exportConfig(){const d=loadD();if(!d.passages||!d.passages.length){alert('还没有添加任何史料片段');return;}dl('ndhr_史料配置.json',JSON.stringify(d,null,2),'application/json');toast('配置已导出');}
+function importConfig(input){const f=input.files[0];if(!f)return;const reader=new FileReader();reader.onload=function(e){try{const cfg=JSON.parse(e.target.result);if(!cfg.sources||!cfg.passages){alert('配置文件格式不正确');return;}saveD(cfg);toast('已导入 '+cfg.passages.length+' 个史料片段');refreshAdmin();}catch(err){alert('文件解析失败，请确认是有效的配置文件');}};reader.readAsText(f);input.value='';}
+function clearAll(){if(!confirm('确定清空所有数据？这会同时清空史料和标注，建议先导出备份。'))return;localStorage.removeItem(DKEY);localStorage.removeItem(AKEY);toast('已清空');refreshAdmin();}
+function dl(n,c,t){const b=new Blob([c],{type:t});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=n;a.click();URL.revokeObjectURL(u);}
+</script>
+</body>
+</html>
